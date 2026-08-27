@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>USD/JPY トレーディング学習クイズ</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">USD/JPY トレーディング学習クイズ</div>
+  <nav>
+    <button id="nav-home" class="nav-btn">ホーム</button>
+    <button id="nav-dashboard" class="nav-btn">成績</button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <section id="screen-home" class="screen">
+    <h1>この後、レートは上がる？下がる？</h1>
+    <p class="lead">過去のUSD/JPYチャートの一部を見て、その後の値動きを予想するトレーディング学習ゲームです。日付は表示されません。</p>
+
+    <div class="mode-grid">
+      <div class="mode-card">
+        <h2>デイリーチャレンジ</h2>
+        <p>全プレイヤー共通の1問に挑戦。1日1回のみ。</p>
+        <button class="primary-btn" id="start-daily">挑戦する</button>
+      </div>
+      <div class="mode-card">
+        <h2>年代別モード</h2>
+        <p>特定の相場局面から出題します。</p>
+        <select id="era-select"></select>
+        <button class="primary-btn" id="start-era">この時代で挑戦</button>
+      </div>
+      <div class="mode-card">
+        <h2>サバイバルモード</h2>
+        <p>資金100万円スタート。連続正解でどこまで増やせるか。</p>
+        <div class="muted small">自己ベスト: <span id="survival-best">0</span> 円</div>
+        <button class="primary-btn" id="start-survival">挑戦する</button>
+      </div>
+      <div class="mode-card">
+        <h2>フリー練習</h2>
+        <p>制限なく好きなだけ練習できます。</p>
+        <button class="primary-btn" id="start-practice">練習する</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-quiz" class="screen hidden">
+    <div class="quiz-header">
+      <div class="quiz-status">
+        <span id="quiz-mode-label" class="pill">練習</span>
+        <span>通貨ペア: <strong>USD/JPY</strong></span>
+        <span id="quiz-score">スコア: 0/0</span>
+        <span id="quiz-streak" class="hidden">連勝: 0</span>
+        <span id="quiz-capital" class="hidden">資金: 0円</span>
+      </div>
+      <div class="indicator-toggles">
+        <label><input type="checkbox" id="ind-sma20" /> SMA20</label>
+        <label><input type="checkbox" id="ind-sma50" /> SMA50</label>
+        <label><input type="checkbox" id="ind-boll" /> Bollinger</label>
+        <label><input type="checkbox" id="ind-rsi" /> RSI</label>
+        <label><input type="checkbox" id="ind-macd" /> MACD</label>
+      </div>
+    </div>
+
+    <div class="chart-area">
+      <canvas id="price-canvas"></canvas>
+      <canvas id="rsi-canvas" class="sub-canvas hidden"></canvas>
+      <canvas id="macd-canvas" class="sub-canvas hidden"></canvas>
+    </div>
+
+    <div id="result-panel" class="result-panel hidden"></div>
+
+    <div class="controls">
+      <div class="horizon-select">
+        <span>予測期間:</span>
+        <label><input type="radio" name="horizon" value="5" checked /> 5本後</label>
+        <label><input type="radio" name="horizon" value="20" /> 20本後</label>
+      </div>
+      <div class="direction-buttons">
+        <button id="btn-up" class="dir-btn up-btn">▲ UP (買)</button>
+        <button id="btn-down" class="dir-btn down-btn">▼ DOWN (売)</button>
+      </div>
+      <button id="btn-next" class="primary-btn hidden">次の問題へ</button>
+      <button id="btn-back-home" class="ghost-btn hidden">ホームに戻る</button>
+    </div>
+  </section>
+
+  <section id="screen-dashboard" class="screen hidden">
+    <h1>成績ダッシュボード</h1>
+    <div id="dashboard-content"></div>
+  </section>
+
+</main>
+
+<script src="js/rng.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/data.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
