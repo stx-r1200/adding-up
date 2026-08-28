@@ -100,7 +100,7 @@ function getFullHistory() {
  * shown to the player. This mirrors what a real backend endpoint would
  * return over the network instead of shipping the entire history.
  */
-function buildQuizPayload({ seed, contextLen = 100, maxHorizon = 20, eraId = null } = {}) {
+function buildQuizPayload({ seed, contextLen = 100, maxHorizon = 20, eraId = null, leadLen = 200 } = {}) {
   const history = getFullHistory();
   const rng = mulberry32(seed >>> 0);
   const pool = eraId ? history.filter((c) => c.eraId === eraId) : history;
@@ -109,6 +109,12 @@ function buildQuizPayload({ seed, contextLen = 100, maxHorizon = 20, eraId = nul
   const maxStart = pool.length - (contextLen + maxHorizon) - 1;
   if (maxStart <= minStart) throw new Error('Not enough candles for this era/window size.');
   const startIdx = minStart + Math.floor(rng() * (maxStart - minStart));
+
+  // Extra candles before the visible window, sent only so long-lookback
+  // indicators (e.g. SMA200) can be computed correctly from the very first
+  // visible candle. Never rendered and never exposed with an idx/date.
+  const leadStart = Math.max(0, startIdx - leadLen);
+  const lead = pool.slice(leadStart, startIdx).map((c) => ({ o: c.o, h: c.h, l: c.l, c: c.c }));
 
   const window = pool.slice(startIdx, startIdx + contextLen + maxHorizon);
   const payload = window.map((c, i) => ({
@@ -122,6 +128,7 @@ function buildQuizPayload({ seed, contextLen = 100, maxHorizon = 20, eraId = nul
   return {
     context: payload.slice(0, contextLen),
     future: payload.slice(contextLen), // withheld from the UI until reveal
+    lead,
     meta: {
       eraId: window[0].eraId,
       regime: window[0].regime,

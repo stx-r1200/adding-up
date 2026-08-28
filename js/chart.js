@@ -11,7 +11,8 @@ class CandleChart {
     this.macdCanvas = macdCanvas;
     this.macdCtx = macdCanvas.getContext('2d');
     this.candles = [];
-    this.indicators = { sma20: false, sma50: false, boll: false, rsi: false, macd: false };
+    this.lead = [];
+    this.indicators = { sma20: false, sma200: false, boll: false, rsi: false, macd: false };
     this.decisionIndex = null; // vertical marker separating context from reveal
   }
 
@@ -19,7 +20,7 @@ class CandleChart {
     this.indicators[name] = on;
     this.rsiCanvas.classList.toggle('hidden', !this.indicators.rsi);
     this.macdCanvas.classList.toggle('hidden', !this.indicators.macd);
-    this.render(this.candles, this.decisionIndex);
+    this.render(this.candles, this.decisionIndex, this.lead);
   }
 
   resize() {
@@ -31,9 +32,10 @@ class CandleChart {
     }
   }
 
-  render(candles, decisionIndex) {
+  render(candles, decisionIndex, lead = []) {
     this.candles = candles;
     this.decisionIndex = decisionIndex;
+    this.lead = lead;
     this.resize();
     this._drawPrice();
     if (this.indicators.rsi) this._drawRSI();
@@ -59,9 +61,19 @@ class CandleChart {
 
     let lo = Infinity, hi = -Infinity;
     for (const c of candles) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
-    const sma20 = this.indicators.sma20 ? smaSeries(candles, 20) : null;
-    const sma50 = this.indicators.sma50 ? smaSeries(candles, 50) : null;
-    const boll = this.indicators.boll ? bollingerBands(candles, 20, 2) : null;
+
+    // Long-lookback indicators (SMA200) need candles before the visible
+    // window to be populated from the very first bar shown, so compute
+    // over lead+candles and slice the lead portion back off before drawing.
+    const combined = this.lead.concat(candles);
+    const offset = this.lead.length;
+    const sliceVisible = (series) => series.slice(offset);
+    const sma20 = this.indicators.sma20 ? sliceVisible(smaSeries(combined, 20)) : null;
+    const sma200 = this.indicators.sma200 ? sliceVisible(smaSeries(combined, 200)) : null;
+    const bollFull = this.indicators.boll ? bollingerBands(combined, 20, 2) : null;
+    const boll = bollFull
+      ? { mid: sliceVisible(bollFull.mid), upper: sliceVisible(bollFull.upper), lower: sliceVisible(bollFull.lower) }
+      : null;
     if (boll) {
       for (const v of boll.upper) if (v !== null) hi = Math.max(hi, v);
       for (const v of boll.lower) if (v !== null) lo = Math.min(lo, v);
@@ -133,7 +145,7 @@ class CandleChart {
       drawLine(boll.mid, 'rgba(120,150,255,0.85)');
     }
     if (sma20) drawLine(sma20, '#f5a623');
-    if (sma50) drawLine(sma50, '#7b61ff');
+    if (sma200) drawLine(sma200, '#7b61ff');
   }
 
   _drawRSI() {

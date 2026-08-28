@@ -33,7 +33,7 @@ const chart = new CandleChart(
   document.getElementById('macd-canvas')
 );
 
-['sma20', 'sma50', 'boll', 'rsi', 'macd'].forEach((key) => {
+['sma20', 'sma200', 'boll', 'rsi', 'macd'].forEach((key) => {
   document.getElementById('ind-' + key).addEventListener('change', (e) => {
     chart.setIndicator(key, e.target.checked);
   });
@@ -98,7 +98,7 @@ function loadNewQuiz() {
     quizState.dailyDateStr = d.dateStr;
   }
   quizState.payload = buildQuizPayload(opts);
-  chart.render(quizState.payload.context, null);
+  chart.render(quizState.payload.context, null, quizState.payload.lead);
   updateHeaderUI();
 }
 
@@ -117,7 +117,7 @@ function revealAndScore(direction) {
   const timer = setInterval(() => {
     i++;
     const visible = payload.context.concat(payload.future.slice(0, i));
-    chart.render(visible, contextLen);
+    chart.render(visible, contextLen, payload.lead);
     if (i >= horizon) {
       clearInterval(timer);
       finishRound(direction, horizon, scored);
