@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ひとりぶんキッチン | 一人暮らしのレシピ検索</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>ひとりぶんキッチン</h1>
+  <p class="tagline">一人暮らしのための、材料少なめ・時短・作りきりレシピ検索</p>
+</header>
+
+<main>
+  <section class="search-panel">
+    <div class="search-row">
+      <input type="search" id="keyword" placeholder="料理名や材料で検索（例: 豚こま、卵）">
+    </div>
+
+    <div class="filter-row">
+      <label class="filter-label" for="category">カテゴリ</label>
+      <select id="category">
+        <option value="">すべて</option>
+      </select>
+
+      <label class="filter-label" for="time">調理時間</label>
+      <select id="time">
+        <option value="">指定なし</option>
+        <option value="10">10分以内</option>
+        <option value="15">15分以内</option>
+        <option value="20">20分以内</option>
+      </select>
+
+      <button id="reset-btn" type="button">条件をリセット</button>
+    </div>
+
+    <div class="tag-row" id="tag-row" aria-label="タグで絞り込み"></div>
+  </section>
+
+  <p class="result-count" id="result-count"></p>
+
+  <section class="recipe-grid" id="recipe-grid"></section>
+  <p class="no-result" id="no-result" hidden>条件に合うレシピが見つかりませんでした。検索条件を変えてお試しください。</p>
+</main>
+
+<div class="modal-overlay" id="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close" aria-label="閉じる">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>掲載レシピはすべて1人分の分量です。材料の余りを出さない・使い切りやすい構成にしています。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
